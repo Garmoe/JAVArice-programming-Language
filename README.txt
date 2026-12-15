@@ -71,21 +71,21 @@ To compile with GCC, open a terminal in this folder and run:
 
 To run the lexer on the sample program:
 
-    .\lexer.exe .\program.rice
+    .\lexer.exe .\test_files\syntax.rice
 
 To run the error-handling example:
 
-    .\lexer.exe .\program_error_handling.rice
+    .\lexer.exe .\test_files\syntax_error.rice
 
 To run the invalid-token demonstration:
 
-    .\lexer.exe .\program_invalid.rice
+    .\lexer.exe .\test_files\lexer.rice
 
 To build the Recursive-Descent parser and run the full lexer-to-parser pipeline:
 
     gcc -std=c11 -Wall -Wextra -pedantic lexer.c -o lexer.exe
     gcc -std=c11 -Wall -Wextra -pedantic parser.c -o parser.exe
-    .\run.bat .\program.rice
+    .\run.bat .\test_files\syntax.rice
 
 `run.bat` requires GCC in PATH and rebuilds both executables from the current
 source files on every run; it never falls back to existing executables. It
@@ -93,14 +93,14 @@ stops if lexing fails, then runs syntax analysis and writes `Parse Tree.txt`.
 The parser prompts whether to recover from syntax errors.
 To run the stages separately:
 
-    .\lexer.exe .\program.rice
-    .\parser.exe ".\Symbol Table" --parse-tree
+    .\lexer.exe .\test_files\syntax.rice
+    .\parser.exe ".\Symbol Table.txt" --parse-tree
 
 The parser reads token records one at a time from the machine-readable section
-embedded in the generated "Symbol Table" report. To use a different report or
+embedded in the generated "Symbol Table.txt" report. To use a different report or
 enable parser tracing:
 
-    .\parser.exe ".\Symbol Table" --trace
+    .\parser.exe ".\Symbol Table.txt" --trace
 
 `--parse-tree` writes `Parse Tree.txt`, including when syntax errors are
 recovered. A later run replaces the report.
@@ -121,25 +121,17 @@ On macOS, compile with Clang from Terminal in this folder:
 
 Run the sample program:
 
-    ./lexer ./program.rice
-
-Run the error-handling example:
-
-    ./lexer ./program_error_handling.rice
-
-Run the invalid-token demonstration:
-
-    ./lexer ./program_invalid.rice
+    ./lexer ./test_files/syntax.rice
 
 To build and run the Recursive-Descent parser:
 
-    ./lexer ./program.rice
+    ./lexer ./test_files/syntax.rice
     clang -std=c11 -Wall -Wextra -pedantic parser.c -o parser
     ./parser
 
 The input file must have the .rice extension and contain supported
 printable ASCII text. The lexer creates or replaces a file named
-"Symbol Table" (with no file extension)
+"Symbol Table.txt"
 in the current working directory.
 
 
@@ -160,7 +152,7 @@ token-table and acceptance records.
 SYMBOL TABLE OUTPUT
 -------------------
 
-The generated "Symbol Table" file starts with the token table, with two
+The generated "Symbol Table.txt" file starts with the token table, with two
 columns:
 
     TOKEN TYPE               | LEXEME
@@ -184,7 +176,7 @@ The counts below match the transitions and accepting states in lexer.c:
 19 keywords, 39 reserved words (including the keywords), 11 noise words,
 17 operation symbols, and 4 delimiters/brackets.
 
-KEYWORDS (19)
+KEYWORDS (18)
 Lexeme       Token
 ------------ ----------------------
 LETRA        TOKEN_KW_LETRA
@@ -205,13 +197,10 @@ PARA         TOKEN_KW_PARA
 ULIT         TOKEN_KW_ULIT
 HINTO        TOKEN_KW_HINTO
 TULOY        TOKEN_KW_TULOY
-WALA         TOKEN_KW_WALA
 
-RESERVED WORDS (19 KEYWORDS + 20 = 39)
+RESERVED WORDS (18 KEYWORDS + 21 NON-KEYWORDS = 39)
 Lexeme       Token
 ------------ ----------------------
-TAMA         TOKEN_RES_TAMA
-MALI         TOKEN_RES_MALI
 KATUMBAS     TOKEN_RES_KATUMBAS
 ULAM         TOKEN_RES_ULAM
 RESIBO       TOKEN_RES_RESIBO
@@ -230,6 +219,9 @@ ORDER        TOKEN_RES_ORDER
 LUTO         TOKEN_RES_LUTO
 HAIN         TOKEN_RES_HAIN
 BAYAD        TOKEN_RES_BAYAD
+TAMA         TOKEN_KUNDISYON_LITERAL
+MALI         TOKEN_KUNDISYON_LITERAL
+WALA         TOKEN_WALA_LITERAL
 
 NOISE WORDS (11)
 Lexeme       Token
@@ -277,8 +269,6 @@ Lexeme       Token
 
 The colon (:) is recognized as TOKEN_ACCESSOR.
 The punctuation symbols . and , are recognized as tokens (TOKEN_TERMINATOR and TOKEN_SEPARATOR).
-
-
 
 OTHER LEXICAL ELEMENTS
 ----------------------

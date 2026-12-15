@@ -35,12 +35,13 @@ if errorlevel 1 (
 )
 
 lexer.exe "%SOURCE%"
-if errorlevel 1 (
-    popd
-    exit /b 1
-)
+set "LEXER_RESULT=%ERRORLEVEL%"
 
-parser.exe ".\Symbol Table" --parse-tree
+parser.exe ".\Symbol Table.txt" --parse-tree
 set "RESULT=%ERRORLEVEL%"
 popd
+
+if not "%LEXER_RESULT%"=="0" (
+    if "%RESULT%"=="0" exit /b %LEXER_RESULT%
+)
 exit /b %RESULT%

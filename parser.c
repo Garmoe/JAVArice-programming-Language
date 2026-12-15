@@ -207,7 +207,8 @@ static void trace_exit(Parser *p, const char *nonterminal) {
 /* ================================================================= */
 
 static void syntax_error(Parser *p, const char *msg) {
-    if (p->panic_mode || p->input_failed) return; /* Suppress cascaded error noise during recovery */
+    /* Suppress diagnostics after user quit, during recovery, or on I/O failure. */
+    if (p->stop_requested || p->panic_mode || p->input_failed) return;
     p->error_count++;
     p->panic_mode = 1;
     const Token *tok = current(p);
@@ -268,8 +269,8 @@ static int is_ulam_method(TokenKind k) {
 static int is_literal(TokenKind k) {
     return k == TOKEN_KIND_BUO_LITERAL    || k == TOKEN_KIND_NUMERO_LITERAL ||
            k == TOKEN_KIND_SALITA_LITERAL || k == TOKEN_KIND_LETRA_LITERAL  ||
-           k == TOKEN_KIND_RES_TAMA       || k == TOKEN_KIND_RES_MALI       ||
-           k == TOKEN_KIND_KW_WALA;
+           k == TOKEN_KIND_KUNDISYON_LITERAL ||
+           k == TOKEN_KIND_WALA_LITERAL;
 }
 
 static int is_statement_start(TokenKind k) {
@@ -280,8 +281,8 @@ static int is_statement_start(TokenKind k) {
            k == TOKEN_KIND_KW_HABANG || k == TOKEN_KIND_KW_PARA  ||
            k == TOKEN_KIND_KW_PILI  ||
            k == TOKEN_KIND_KW_HINTO || k == TOKEN_KIND_KW_TULOY  ||
-           k == TOKEN_KIND_KW_WALA  || k == TOKEN_KIND_RES_MALI  ||
-           k == TOKEN_KIND_RES_TAMA;
+           k == TOKEN_KIND_KUNDISYON_LITERAL ||
+           k == TOKEN_KIND_WALA_LITERAL;
 }
 
 static int is_phase_start(TokenKind k) {
@@ -784,9 +785,8 @@ static void parse_jump_stmt(Parser *p) {
 /* <null_stmt> -> ( WALA | MALI | TAMA ) "." */
 static void parse_null_stmt(Parser *p) {
     trace_enter(p, "null_stmt");
-    if (current(p)->kind == TOKEN_KIND_KW_WALA ||
-        current(p)->kind == TOKEN_KIND_RES_MALI ||
-        current(p)->kind == TOKEN_KIND_RES_TAMA) {
+    if (current(p)->kind == TOKEN_KIND_WALA_LITERAL ||
+        current(p)->kind == TOKEN_KIND_KUNDISYON_LITERAL) {
         advance(p);
     } else {
         syntax_error(p, "Expected 'WALA', 'MALI', or 'TAMA'.");
@@ -825,7 +825,8 @@ static void parse_statement(Parser *p) {
         parse_loop_stmt(p);
     } else if (k == TOKEN_KIND_KW_HINTO || k == TOKEN_KIND_KW_TULOY) {
         parse_jump_stmt(p);
-    } else if (k == TOKEN_KIND_KW_WALA || k == TOKEN_KIND_RES_MALI || k == TOKEN_KIND_RES_TAMA) {
+    } else if (k == TOKEN_KIND_WALA_LITERAL ||
+               k == TOKEN_KIND_KUNDISYON_LITERAL) {
         parse_null_stmt(p);
     } else {
         syntax_error(p, "Expected a valid statement.");
@@ -1294,9 +1295,9 @@ int main(int argc, char **argv) {
     }
 
     int had_error = (p.error_count > 0);
-    if (!p.stop_requested && !p.input_failed) {
+    if (!p.input_failed) {
         if (p.tree_error || p.syntax_tree == NULL ||
-            (!had_error && p.current_tree_node != NULL)) {
+            (!had_error && !p.stop_requested && p.current_tree_node != NULL)) {
             fprintf(stderr, "Parse tree cannot be generated because the parser structure is incomplete.\n");
             tree_write_failed = 1;
         }
