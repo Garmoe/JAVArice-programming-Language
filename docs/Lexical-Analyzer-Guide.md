@@ -22,13 +22,13 @@ tokens such as keywords, identifiers, literals, operators, delimiters,
 comments, and invalid input. It uses a deterministic finite automaton (DFA)
 to recognize words and symbols.
 
-This guide explains the implementation in [`lexer.c`](./lexer.c). The lexer
+This guide explains the implementation in [`lexer.c`](../lexer.c). The lexer
 performs **lexical analysis only**: it does not parse statements, build an
 abstract syntax tree (AST), or check runtime types.
 The separate recursive-descent parser is documented in
-[`PARSER_CODE_GUIDE.md`](./PARSER_CODE_GUIDE.md).
+[`Syntax-Analyzer-Guide.md`](./Syntax-Analyzer-Guide.md).
 
-> **Output note:** `Symbol Table` is the report filename, not a variable
+> **Output note:** `Symbol Table.txt` is the report filename, not a variable
 > symbol table. It contains a readable token table and DFA trace, followed
 > by machine-readable token records read one at a time by the parser.
 
@@ -53,7 +53,7 @@ lexer_scan()
     +--> Temporary character/transition trace
     |
     v
-main() assembles "Symbol Table"
+main() assembles "Symbol Table.txt"
     |
     +--> Human-readable token table
     +--> DFA trace
@@ -64,15 +64,14 @@ main() assembles "Symbol Table"
 
 | File                                                           | Role                                                                                                                  |
 | :------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| [`lexer.c`](./lexer.c)                                         | Self-contained C implementation: token definitions, DFA, input validation, scanning, report generation, and `main()`. |
-| [`program.rice`](./program.rice)                               | Example source demonstrating the loop forms and `PILI`/`KASO`/`IBA` selection.                                        |
-| [`program_error_handling.rice`](./program_error_handling.rice) | Demonstrates lexical diagnostics, including invalid input.                                                            |
-| [`program_invalid.rice`](./program_invalid.rice)               | Demonstrates invalid tokens and symbol transitions.                                                                   |
-| `Symbol Table`                                                 | Generated token, trace, and parser-stream report.                                                                     |
-| [`LEXER_TRANSITION_DIAGRAM.txt`](./LEXER_TRANSITION_DIAGRAM.txt) | Static lexer DFA transition reference.                                                                                 |
-| [`parser.c`](./parser.c)                                       | Recursive-descent syntax analyzer; reads token records one at a time from `Symbol Table`.                               |
-| [`PARSER_CODE_GUIDE.md`](./PARSER_CODE_GUIDE.md)               | Parser grammar, token-record format, run instructions, and limitations.                                                |
-| [`run.bat`](./run.bat)                                         | Builds and runs the lexer and syntax parser with parse-tree output, stopping if lexing fails.                           |
+| [`lexer.c`](../lexer.c)                                      | Self-contained C implementation: token definitions, DFA, input validation, scanning, report generation, and `main()`. |
+| [`syntax.rice`](../test_files/syntax.rice)                   | Example source demonstrating the loop forms and `PILI`/`KASO`/`IBA` selection.                                        |
+| [`syntax_error.rice`](../test_files/syntax_error.rice)       | Parser error-handling and panic-mode recovery demo.                                                                    |
+| [`lexer.rice`](../test_files/lexer.rice)                     | Demonstrates invalid tokens and symbol transitions.                                                                    |
+| `Symbol Table.txt`                                            | Generated token, trace, and parser-stream report.                                                                     |
+| [`parser.c`](../parser.c)                                    | Recursive-descent syntax analyzer; reads token records one at a time from `Symbol Table.txt`.                           |
+| [`Syntax-Analyzer-Guide.md`](./Syntax-Analyzer-Guide.md)     | Parser grammar, token-record format, run instructions, and limitations.                                                |
+| [`run.bat`](../run.bat)                                      | Builds and runs the lexer and syntax parser with parse-tree output, stopping if lexing fails.                           |
 
 ### 2.3 Source sections and key functions
 
@@ -136,13 +135,13 @@ The scanner writes to two temporary streams created with `tmpfile()`:
 | `token_table` | Formatted token rows, including `LINE_COMMENT` and `INVALID` entries.          |
 | `scan_log`    | Character classes, DFA transitions, and `ACCEPT`, `PASS`, or `REJECT` records. |
 
-After scanning, `main()` writes the token table and trace to `Symbol Table`,
+After scanning, `main()` writes the token table and trace to `Symbol Table.txt`,
 then appends the parser token records. The temporary streams are closed after
 being copied. The lexer exits with status `0` when scanning has no lexical
 errors and status `1` when an error occurs.
 
 For invalid input files (for example, an unsupported extension or missing
-file), the lexer prints a diagnostic and writes it to `Symbol Table` before
+file), the lexer prints a diagnostic and writes it to `Symbol Table.txt` before
 exiting with failure.
 
 ## 4. DFA and Token Reference
@@ -166,15 +165,12 @@ Word states range from `WORD_L` (`1`) through `WORD_BASA` (`203`).
 Symbol and operator states range from `SYMBOL_DOT` (`920`) through
 `SYMBOL_PIPE_PIPE` (`945`). The `accepting_states` table maps accepting
 states to token kinds and classifications.
-See [`LEXER_TRANSITION_DIAGRAM.txt`](./LEXER_TRANSITION_DIAGRAM.txt) for the
-static lexer transition reference.
-
 ### 4.2 Token categories
 
 | Category                    | Lexemes                                                                                                                                                                                           |
 | :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Keywords (19)               | `LETRA`, `SALITA`, `BUO`, `BASA`, `NUMERO`, `KUNDISYON`, `KUNG`, `KUNDI`, `ULIT`, `HABANG`, `HANGGANG`, `HAKBANG`, `PARA`, `PILI`, `KASO`, `IBA`, `HINTO`, `TULOY`, `WALA`                   |
-| Other reserved words (20)   | `TAMA`, `MALI`, `KATUMBAS`, `ULAM`, `RESIBO`, `ORDER`, `LUTO`, `HAIN`, `BAYAD`, `ilagay`, `meron`, `kumuha`, `dagdag`, `bawas`, `kalkula`, `diskwento`, `bayaran`, `ilimbag`, `linisin`, `hatian` |
+| Keywords (18)               | `LETRA`, `SALITA`, `BUO`, `BASA`, `NUMERO`, `KUNDISYON`, `KUNG`, `KUNDI`, `ULIT`, `HABANG`, `HANGGANG`, `HAKBANG`, `PARA`, `PILI`, `KASO`, `IBA`, `HINTO`, `TULOY`                  |
+| Other reserved words (21)   | `TAMA`, `MALI`, `WALA`, `KATUMBAS`, `ULAM`, `RESIBO`, `ORDER`, `LUTO`, `HAIN`, `BAYAD`, `ilagay`, `meron`, `kumuha`, `dagdag`, `bawas`, `kalkula`, `diskwento`, `bayaran`, `ilimbag`, `linisin`, `hatian` |
 | Noise words (11)            | `po`, `na`, `lang`, `at`, `nang`, `ng`, `ang`, `ay`, `nito`, `opo`, `ngani`                                                                                                                       |
 | Operators (17)              | `+`, `-`, `*`, `/`, `%`, `^`, `\`, `=`, `==`, `!=`, `>`, `>=`, `<`, `<=`, `!`, `&&`, `||`                                                                                                         |
 | Delimiters and brackets (4) | `(`, `)`, `{`, `}`                                                                                                                                                                                |
@@ -253,33 +249,33 @@ clang -std=c11 -Wall -Wextra -pedantic lexer.c -o lexer
 
 | Example        | Windows command                             | Expected result                                  |
 | :------------- | :------------------------------------------ | :----------------------------------------------- |
-| Valid source   | `.\lexer.exe .\program.rice`                | Success message; exit status `0`.                |
-| Error handling | `.\lexer.exe .\program_error_handling.rice` | Diagnostics and `INVALID` rows; exit status `1`. |
-| Invalid tokens | `.\lexer.exe .\program_invalid.rice`        | Invalid-symbol diagnostics; exit status `1`.     |
+| Valid source   | `.\lexer.exe .\test_files\syntax.rice`       | Success message; exit status `0`.                |
+| Error handling | `.\lexer.exe .\test_files\syntax_error.rice` | Diagnostics and `INVALID` rows; exit status `1`. |
+| Invalid tokens | `.\lexer.exe .\test_files\lexer.rice`         | Invalid-symbol diagnostics; exit status `1`.     |
 
 The lexer requires exactly one input path and creates or replaces
-`Symbol Table` in the current working directory.
+`Symbol Table.txt` in the current working directory.
 
 ### 6.3 Run the parser
 
-The parser in [`parser.c`](./parser.c) is a separate recursive-descent syntax
+The parser in [`parser.c`](../parser.c) is a separate recursive-descent syntax
 analyzer. It reads machine-readable token records one at a time from the
-section that the lexer appends to `Symbol Table`; it does not rescan the
+section that the lexer appends to `Symbol Table.txt`; it does not rescan the
 `.rice` source. Run the lexer first:
 
 ```powershell
-.\lexer.exe .\program.rice
+.\lexer.exe .\test_files\syntax.rice
 gcc -std=c11 -Wall -Wextra -pedantic parser.c -o parser.exe
-.\parser.exe ".\Symbol Table" --parse-tree --no-prompt
+.\parser.exe ".\Symbol Table.txt" --parse-tree --no-prompt
 ```
 
 To select a report or enable tracing:
 
 ```powershell
-.\parser.exe ".\Symbol Table" --trace
+.\parser.exe ".\Symbol Table.txt" --trace
 ```
 
-See [`PARSER_CODE_GUIDE.md`](./PARSER_CODE_GUIDE.md) for the parser grammar,
+See [`Syntax-Analyzer-Guide.md`](./Syntax-Analyzer-Guide.md) for the parser grammar,
 token-record format, recovery behavior, and parser limitations.
 
 ## 7. Where to Make Changes

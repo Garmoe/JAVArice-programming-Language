@@ -21,7 +21,7 @@ the language grammar. It uses recursive descent: parsing functions represent
 grammar rules and call one another as the input is recognized. After a
 parse, it can write a grammar-labelled parse tree.
 
-The parser reads the lexer-generated **Symbol Table** report. It does not
+The parser reads the lexer-generated **Symbol Table.txt** report. It does not
 open or scan a `.rice` source file directly.
 
 > **Scope:** The parser checks syntax and can write a parse tree. It does not
@@ -49,7 +49,7 @@ JAVArice source (.rice)
 ```
 
 The lexer must run first. By default, the parser looks for a file named
-`Symbol Table` in its current working directory.
+`Symbol Table.txt` in its current working directory.
 The lexer writes a machine-readable token section after its human-readable
 token and DFA reports. The parser reads each token record from that section as
 parsing advances, retaining only its current lookahead token.
@@ -61,14 +61,14 @@ Run these commands from the project directory on Windows:
 ```powershell
 gcc -std=c11 -Wall -Wextra -pedantic lexer.c -o lexer.exe
 gcc -std=c11 -Wall -Wextra -pedantic parser.c -o parser.exe
-.\lexer.exe .\program.rice
+.\lexer.exe .\test_files\syntax.rice
 .\parser.exe
 ```
 
 For a single-command lexer-to-parser run on Windows, use:
 
 ```powershell
-.\run.bat .\program.rice
+.\run.bat .\test_files\syntax.rice
 ```
 
 `run.bat` requires GCC, rebuilds both executables from the current source files,
@@ -82,17 +82,17 @@ To select parse-tree output, enable recursive-descent tracing, or disable
 interactive recovery:
 
 ```powershell
-.\parser.exe ".\Symbol Table" --parse-tree --no-prompt
-.\parser.exe ".\Symbol Table" --trace
+.\parser.exe ".\Symbol Table.txt" --parse-tree --no-prompt
+.\parser.exe ".\Symbol Table.txt" --trace
 ```
 
 `--parse-tree` writes `Parse Tree.txt`, including after recoverable syntax
 errors. `--syntax-only` remains an alias for `--parse-tree`. Each run replaces
-the parse-tree report without overwriting the lexer-generated `Symbol Table`.
+the parse-tree report without overwriting the lexer-generated `Symbol Table.txt`.
 
 | Invocation                                 | Purpose                                                               |
 | :----------------------------------------- | :-------------------------------------------------------------------- |
-| `parser.exe`                               | Reads `Symbol Table` and checks syntax.                               |
+| `parser.exe`                               | Reads `Symbol Table.txt` and checks syntax.                           |
 | `parser.exe <report-file>`                 | Reads the specified lexer report.                                     |
 | `parser.exe <report-file> --parse-tree`    | Writes the parse tree to `Parse Tree.txt`.                            |
 | `parser.exe <report-file> --trace`         | Parses the report and prints routine trace entries.                   |
@@ -244,7 +244,7 @@ Expression parsing uses separate precedence levels, from loosest to tightest:
 <primary>       ::= <literal> | IDENTIFIER | <method_call>
                   | "(" <expr> ")"
 <literal>       ::= BUO_LITERAL | NUMERO_LITERAL | SALITA_LITERAL
-                  | LETRA_LITERAL | TAMA | MALI | WALA
+                  | LETRA_LITERAL | KUNDISYON_LITERAL | WALA_LITERAL
 ```
 
 The `"\\"` terminal represents the integer-division backslash operator.
