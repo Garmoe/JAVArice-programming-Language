@@ -3,11 +3,11 @@
 @ 1. IDENTIFIER (including Filipino 'ñ'/'Ñ')
 user_1 customerName order_total_2026 bilihan_ñaña
 
-@ 2. KEYWORDS (19)
-LETRA SALITA BASA BUO NUMERO KUNDISYON KUNG HABANG HAKBANG HANGGANG IBA KASO KUNDI ULIT PARA PILI HINTO TULOY WALA
+@ 2. KEYWORDS (18)
+LETRA SALITA BASA BUO NUMERO KUNDISYON KUNG HABANG HAKBANG HANGGANG IBA KASO KUNDI ULIT PARA PILI HINTO TULOY
 
-@ 3. RESERVED WORDS (20: 3 reserved + 2 built-in objects + 11 built-in methods + 4 transaction verbs)
-TAMA MALI KATUMBAS
+@ 3. RESERVED WORDS (21: 4 reserved + 2 built-in objects + 11 built-in methods + 4 transaction verbs)
+TAMA MALI WALA KATUMBAS
 ULAM ilagay meron kumuha
 RESIBO dagdag bawas kalkula diskwento bayaran ilimbag linisin hatian
 ORDER LUTO HAIN BAYAD
