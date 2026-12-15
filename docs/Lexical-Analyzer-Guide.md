@@ -269,6 +269,9 @@ gcc -std=c11 -Wall -Wextra -pedantic parser.c -o parser.exe
 .\parser.exe ".\Symbol Table.txt" --parse-tree --no-prompt
 ```
 
+For a single-command run that automatically continues after every syntax
+error, use `.\run.bat no-prompt .\test_files\syntax_error.rice`.
+
 To select a report or enable tracing:
 
 ```powershell

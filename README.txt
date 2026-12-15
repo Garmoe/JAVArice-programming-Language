@@ -90,7 +90,12 @@ To build the Recursive-Descent parser and run the full lexer-to-parser pipeline:
 `run.bat` requires GCC in PATH and rebuilds both executables from the current
 source files on every run; it never falls back to existing executables. It
 stops if lexing fails, then runs syntax analysis and writes `Parse Tree.txt`.
-The parser prompts whether to recover from syntax errors.
+By default, the parser prompts whether to recover from syntax errors. To
+continue automatically after every syntax error, pass `no-prompt` before the
+source file:
+
+    .\run.bat no-prompt .\test_files\syntax_error.rice
+
 To run the stages separately:
 
     .\lexer.exe .\test_files\syntax.rice
@@ -106,7 +111,8 @@ enable parser tracing:
 recovered. A later run replaces the report.
 
 After a syntax error, the parser prompts whether to continue recovery. Use
-`--no-prompt` for non-interactive runs.
+`run.bat no-prompt <source.rice>` or the parser's `--no-prompt` option for
+non-interactive runs.
 
 The sample program demonstrates `BASA(target[, prompt])` input,
 `RESIBO:ilimbag(...)` output, the `HABANG`, `ULIT ... HABANG`, and `PARA`

@@ -1,8 +1,14 @@
 @echo off
 setlocal
 
+set "PARSER_OPTIONS="
+if /I "%~1"=="no-prompt" (
+    set "PARSER_OPTIONS=--no-prompt"
+    shift
+)
+
 if "%~1"=="" (
-    echo Usage: run.bat ^<source.rice^>
+    echo Usage: run.bat [no-prompt] ^<source.rice^>
     exit /b 2
 )
 
@@ -37,7 +43,7 @@ if errorlevel 1 (
 lexer.exe "%SOURCE%"
 set "LEXER_RESULT=%ERRORLEVEL%"
 
-parser.exe ".\Symbol Table.txt" --parse-tree
+parser.exe ".\Symbol Table.txt" --parse-tree %PARSER_OPTIONS%
 set "RESULT=%ERRORLEVEL%"
 popd
 

@@ -75,8 +75,16 @@ For a single-command lexer-to-parser run on Windows, use:
 and runs syntax analysis with parse-tree output. It does not fall back to
 existing executables if GCC is unavailable.
 
-The launcher prompts whether to continue after syntax errors; type Enter to
-recover or `q` to stop.
+By default, the launcher prompts whether to continue after syntax errors;
+type Enter to recover or `q` to stop. To continue automatically after every
+syntax error, pass `no-prompt` before the source file:
+
+```powershell
+.\run.bat no-prompt .\test_files\syntax_error.rice
+```
+
+The `no-prompt` option is a launcher shortcut for the parser's `--no-prompt`
+option and does not change lexer error handling.
 
 To select parse-tree output, enable recursive-descent tracing, or disable
 interactive recovery:
@@ -97,6 +105,7 @@ the parse-tree report without overwriting the lexer-generated `Symbol Table.txt`
 | `parser.exe <report-file> --parse-tree`    | Writes the parse tree to `Parse Tree.txt`.                            |
 | `parser.exe <report-file> --trace`         | Parses the report and prints routine trace entries.                   |
 | `parser.exe <report-file> --no-prompt`     | Recovers without waiting for interactive input.                      |
+| `run.bat no-prompt <source.rice>`          | Builds and recovers from all syntax errors automatically.             |
 
 The parser expects a lexer report containing the machine-readable token
 records; passing a `.rice` source file directly is not supported.
