@@ -61,7 +61,7 @@ LUTO { }
 HAIN { }
 BAYAD { }
 
-@ This file includes the injected syntax errors used during peer checking (Rachel):
+@ This file includes the injected syntax errors used during checking (12-11-2026)
 @   - L9 (Input): Missing closing ')' in BASA statement
 @   - L12 (Output): Missing closing ')' in RESIBO:ilimbag statement
 @   - L17 (Assignment): Missing operand '1' after '+' in expression
