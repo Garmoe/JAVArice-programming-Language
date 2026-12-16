@@ -22,6 +22,25 @@ macOS: Git is included with Apple's Command Line Tools; install them with
 You can then open this folder in VS Code. If you already have the project
 files, skip this section.
 
+PROJECT DIRECTORIES
+-------------------
+
+    README.txt       Project setup and reference
+    lexer.c          Lexical analyzer source
+    parser.c         Recursive-descent parser source
+    run.bat          Windows build-and-run script
+    lexer.exe        Built lexer executable
+    parser.exe       Built parser executable
+    Symbol Table.txt Generated lexer report and parser token stream
+    Parse Tree.txt   Generated parser output
+    sample/          .rice source examples
+        lexer.rice
+        syntax.rice
+    docs/            Analyzer guides
+        Lexical-Analyzer-Guide.md
+        Syntax-Analyzer-Guide.md
+    Reference/       Programming-language reference PDFs
+
 
 DEPENDENCIES AND INSTALLATION
 -----------------------------
@@ -71,21 +90,17 @@ To compile with GCC, open a terminal in this folder and run:
 
 To run the lexer on the sample program:
 
-    .\lexer.exe .\test_files\syntax.rice
-
-To run the error-handling example:
-
-    .\lexer.exe .\test_files\syntax_error.rice
+    .\lexer.exe .\sample\syntax.rice
 
 To run the invalid-token demonstration:
 
-    .\lexer.exe .\test_files\lexer.rice
+    .\lexer.exe .\sample\lexer.rice
 
 To build the Recursive-Descent parser and run the full lexer-to-parser pipeline:
 
     gcc -std=c11 -Wall -Wextra -pedantic lexer.c -o lexer.exe
     gcc -std=c11 -Wall -Wextra -pedantic parser.c -o parser.exe
-    .\run.bat .\test_files\syntax.rice
+    .\run.bat .\sample\syntax.rice
 
 `run.bat` requires GCC in PATH and rebuilds both executables from the current
 source files on every run; it never falls back to existing executables. It
@@ -94,11 +109,11 @@ By default, the parser prompts whether to recover from syntax errors. To
 continue automatically after every syntax error, pass `no-prompt` before the
 source file:
 
-    .\run.bat no-prompt .\test_files\syntax_error.rice
+    .\run.bat no-prompt <source.rice>
 
 To run the stages separately:
 
-    .\lexer.exe .\test_files\syntax.rice
+    .\lexer.exe .\sample\syntax.rice
     .\parser.exe ".\Symbol Table.txt" --parse-tree
 
 The parser reads token records one at a time from the machine-readable section
@@ -118,8 +133,9 @@ The sample program demonstrates `BASA(target[, prompt])` input,
 `RESIBO:ilimbag(...)` output, the `HABANG`, `ULIT ... HABANG`, and `PARA`
 loop forms, and `PILI`/`KASO`/`IBA` case selection.
 
-See PARSER_CODE_GUIDE.md for the parser grammar, symbol-table token records,
-syntax-error recovery, and current limitations.
+See docs\Syntax-Analyzer-Guide.md for the parser grammar, symbol-table token
+records, syntax-error recovery, and current limitations. See
+docs\Lexical-Analyzer-Guide.md for the lexical-analyzer implementation.
 
 On macOS, compile with Clang from Terminal in this folder:
 
@@ -127,11 +143,11 @@ On macOS, compile with Clang from Terminal in this folder:
 
 Run the sample program:
 
-    ./lexer ./test_files/syntax.rice
+    ./lexer ./sample/syntax.rice
 
 To build and run the Recursive-Descent parser:
 
-    ./lexer ./test_files/syntax.rice
+    ./lexer ./sample/syntax.rice
     clang -std=c11 -Wall -Wextra -pedantic parser.c -o parser
     ./parser
 
