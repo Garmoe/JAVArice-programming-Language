@@ -1,0 +1,50 @@
+@ This test file is for the Lexical Analyzer.
+
+@ 1. IDENTIFIER (including Filipino 'ñ'/'Ñ')
+user_1 customerName order_total_2026 bilihan_ñaña
+
+@ 2. KEYWORDS (18)
+LETRA SALITA BASA BUO NUMERO KUNDISYON KUNG HABANG HAKBANG HANGGANG IBA KASO KUNDI ULIT PARA PILI HINTO TULOY
+
+@ 3. RESERVED WORDS (21: 4 reserved + 2 built-in objects + 11 built-in methods + 4 transaction verbs)
+TAMA MALI WALA KATUMBAS
+ULAM ilagay meron kumuha
+RESIBO dagdag bawas kalkula diskwento bayaran ilimbag linisin hatian
+ORDER LUTO HAIN BAYAD
+
+@ 4. CONSTANT VALUES (6)
+12345
+99.95
+"Hello JAVArice!"
+'A'
+TAMA MALI 
+WALA
+
+@ 5. NOISE WORDS (11)
+po na lang at nang ng ang ay nito opo ngani
+
+@ 6. COMMENTS
+@ Ito ay isang comment sa JAVArice na may ñ
+
+@ 7. ARITHMETIC OPERATORS (7)
++ - * / % ^ \
+
+@ 8. BOOLEAN OPERATORS (9: 6 relational + 3 logical)
+== != > >= < <= 
+! && ||
+
+@ 9. DELIMITERS, BRACKETS, AND PUNCTUATION
+( ) { } . , : =
+
+@ 10. INVALID TOKENS (starts with underscore, starts with digit, unrecognized symbols, bad char/string)
+$ # ? ~
+_invalidVar
+123badId
+'ab'
+''
+&
+|
+"unterminated string
+
+@ Scanning continues after the lexical errors.
+SALITA kasunod = "tapos".

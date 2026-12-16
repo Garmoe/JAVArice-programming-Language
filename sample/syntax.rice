@@ -1,0 +1,69 @@
+@ Guideline: variable declarations
+NUMERO bilang = 1.
+NUMERO kabuuan = 0.
+SALITA pangalan = "Maya".
+SALITA pagpili = "A".
+
+ORDER {
+    @ Guideline: input into a variable with an optional prompt. Error (L9): Removed closing ')'
+    BASA(pangalan, "Ilagay ang pangalan: ".
+
+    @ Guideline: output strings, variables, and concatenation. Error (L12): Removed closing ')'
+    RESIBO:ilimbag("Kamusta!".
+    RESIBO:ilimbag(pangalan).
+    RESIBO:ilimbag("Kamusta, " + pangalan).
+
+    @ Guideline: assignment using expressions. Error (L17): Removed operand '1'
+    bilang = bilang + .
+
+    @ Guideline: if, if-else, and case selection. Error (L20): Removed closing '}'
+    KUNG bilang > 0 {
+        RESIBO:ilimbag("Positibo").
+    
+
+    KUNG bilang == 0 {
+        RESIBO:ilimbag("Zero").
+    } KUNDI {
+        RESIBO:ilimbag("Hindi zero").
+    }
+
+    PILI (pagpili) {
+        KASO "A": {
+            RESIBO:ilimbag("Pinili ang A").
+        }
+        KASO "B": {
+            RESIBO:ilimbag("Pinili ang B").
+        }
+        IBA: {
+            RESIBO:ilimbag("Iba pang pagpili").
+        }
+    }
+
+    @ Guideline: while, do-while, and range-based for loops. Error (L45): Removed opening '('
+    bilang = 0.
+
+    HABANG bilang < 2) {
+        bilang = bilang + 1.
+    }
+
+    ULIT {
+        bilang = bilang + 1.
+    } HABANG (bilang < 4)
+
+    PARA bilang = 1 HANGGANG 3 HAKBANG 1 {
+        RESIBO:ilimbag(bilang).
+    }
+
+    @ Guideline: multiple declarations
+    kabuuan = bilang + kabuuan. 
+}
+LUTO { }
+HAIN { }
+BAYAD { }
+
+@ This file includes the injected syntax errors used during checking (12-11-2026)
+@   - L9 (Input): Missing closing ')' in BASA statement
+@   - L12 (Output): Missing closing ')' in RESIBO:ilimbag statement
+@   - L17 (Assignment): Missing operand '1' after '+' in expression
+@   - L20 (Condition): Missing closing '}' for KUNG block
+@   - L45 (Iterative): Missing opening '(' in HABANG condition

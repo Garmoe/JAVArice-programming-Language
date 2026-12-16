@@ -22,13 +22,31 @@ macOS: Git is included with Apple's Command Line Tools; install them with
 You can then open this folder in VS Code. If you already have the project
 files, skip this section.
 
+PROJECT DIRECTORIES
+-------------------
+
+    README.txt       Project setup and reference
+    lexer.c          Lexical analyzer source
+    parser.c         Recursive-descent parser source
+    run.bat          Windows build-and-run script
+    lexer.exe        Built lexer executable
+    parser.exe       Built parser executable
+    Symbol Table.txt Generated lexer report and parser token stream
+    Parse Tree.txt   Generated parser output
+    sample/          .rice source examples
+        lexer.rice
+        syntax.rice
+    docs/            Analyzer guides
+        Lexical-Analyzer-Guide.md
+        Syntax-Analyzer-Guide.md
+    Reference/       Programming-language reference PDFs
+
 
 DEPENDENCIES AND INSTALLATION
 -----------------------------
 
-The project has no third-party library dependencies. It requires GCC, a
-C compiler, to build lexer.c. GCC's C standard library comes with the
-compiler toolchain.
+The project has no third-party library dependencies. It requires GCC to build
+the program. GCC's C standard library comes with the compiler toolchain.
 
 To install GCC on Windows:
 
@@ -63,7 +81,8 @@ To install the C compiler on macOS:
 BUILDING AND RUNNING
 --------------------
 
-The source code is in one file: lexer.c.
+The entire lexical analyzer is implemented as a self-contained program in
+lexer.c.
 
 To compile with GCC, open a terminal in this folder and run:
 
@@ -71,15 +90,52 @@ To compile with GCC, open a terminal in this folder and run:
 
 To run the lexer on the sample program:
 
-    .\lexer.exe .\program.rice
-
-To run the error-handling example:
-
-    .\lexer.exe .\program_error_handling.rice
+    .\lexer.exe .\sample\syntax.rice
 
 To run the invalid-token demonstration:
 
-    .\lexer.exe .\program_invalid.rice
+    .\lexer.exe .\sample\lexer.rice
+
+To build the Recursive-Descent parser and run the full lexer-to-parser pipeline:
+
+    gcc -std=c11 -Wall -Wextra -pedantic lexer.c -o lexer.exe
+    gcc -std=c11 -Wall -Wextra -pedantic parser.c -o parser.exe
+    .\run.bat .\sample\syntax.rice
+
+`run.bat` requires GCC in PATH and rebuilds both executables from the current
+source files on every run; it never falls back to existing executables. It
+stops if lexing fails, then runs syntax analysis and writes `Parse Tree.txt`.
+By default, the parser prompts whether to recover from syntax errors. To
+continue automatically after every syntax error, pass `no-prompt` before the
+source file:
+
+    .\run.bat no-prompt <source.rice>
+
+To run the stages separately:
+
+    .\lexer.exe .\sample\syntax.rice
+    .\parser.exe ".\Symbol Table.txt" --parse-tree
+
+The parser reads token records one at a time from the machine-readable section
+embedded in the generated "Symbol Table.txt" report. To use a different report or
+enable parser tracing:
+
+    .\parser.exe ".\Symbol Table.txt" --trace
+
+`--parse-tree` writes `Parse Tree.txt`, including when syntax errors are
+recovered. A later run replaces the report.
+
+After a syntax error, the parser prompts whether to continue recovery. Use
+`run.bat no-prompt <source.rice>` or the parser's `--no-prompt` option for
+non-interactive runs.
+
+The sample program demonstrates `BASA(target[, prompt])` input,
+`RESIBO:ilimbag(...)` output, the `HABANG`, `ULIT ... HABANG`, and `PARA`
+loop forms, and `PILI`/`KASO`/`IBA` case selection.
+
+See docs\Syntax-Analyzer-Guide.md for the parser grammar, symbol-table token
+records, syntax-error recovery, and current limitations. See
+docs\Lexical-Analyzer-Guide.md for the lexical-analyzer implementation.
 
 On macOS, compile with Clang from Terminal in this folder:
 
@@ -87,39 +143,38 @@ On macOS, compile with Clang from Terminal in this folder:
 
 Run the sample program:
 
-    ./lexer ./program.rice
+    ./lexer ./sample/syntax.rice
 
-Run the error-handling example:
+To build and run the Recursive-Descent parser:
 
-    ./lexer ./program_error_handling.rice
-
-Run the invalid-token demonstration:
-
-    ./lexer ./program_invalid.rice
+    ./lexer ./sample/syntax.rice
+    clang -std=c11 -Wall -Wextra -pedantic parser.c -o parser
+    ./parser
 
 The input file must have the .rice extension and contain supported
 printable ASCII text. The lexer creates or replaces a file named
-"Symbol Table" (with no file extension)
+"Symbol Table.txt"
 in the current working directory.
 
 
 FINITE AUTOMATON AND TOKENIZATION
 ---------------------------------
 
-Words and symbols are recognized through per-character transitions in the
-finite automaton. The lexer does not compare complete source words using
-direct string-matching functions. Exact transitions for configured words
-take precedence over the generic identifier transitions.
+The DFA transitions are explicit in lexer.c. dfa_step switches on the current
+state, then switches on the input character to select the next state. For
+example, B moves to WORD_B, U moves to WORD_BU, and O moves to WORD_BUO.
+Reaching an accepting state determines the token; no completed-word comparison
+is performed. ORDERX continues through the identifier path and is emitted as
+an identifier rather than as ORDER followed by another token.
 
-When a word reaches a boundary, its accepting state determines its token.
-For example, ORDERX is recognized as an identifier, not as the ORDER
-reserved word followed by another token.
+lexer.c maps the resulting token kind to its printed label and writes the
+token-table and acceptance records.
 
 
 SYMBOL TABLE OUTPUT
 -------------------
 
-The generated "Symbol Table" file starts with the token table, with two
+The generated "Symbol Table.txt" file starts with the token table, with two
 columns:
 
     TOKEN TYPE               | LEXEME
@@ -130,33 +185,44 @@ the DFA state transitions, and ACCEPT or REJECT records. ACCEPT records show
 the final state, token, and category, making it visible why a word is
 recognized as a keyword, reserved word, or identifier.
 
+At the end of the report, the lexer writes a machine-readable token stream
+between PARSER_TOKEN_STREAM_BEGIN and PARSER_TOKEN_STREAM_END. Each record
+contains the token name, source line, source column, and hexadecimal lexeme.
+The parser reads this section; it does not rescan the .rice source file.
+
 
 LEXEME AND TOKEN TABLES
 -----------------------
 
-The counts below match the definitions in lexer.c: 11 keywords, 31 reserved
-words, 11 noise words, 17 operation symbols, and 4 delimiters/brackets.
+The counts below match the transitions and accepting states in lexer.c:
+19 keywords, 39 reserved words (including the keywords), 11 noise words,
+17 operation symbols, and 4 delimiters/brackets.
 
-KEYWORDS (11)
+KEYWORDS (18)
 Lexeme       Token
 ------------ ----------------------
 LETRA        TOKEN_KW_LETRA
 SALITA       TOKEN_KW_SALITA
 BUO          TOKEN_KW_BUO
+BASA         TOKEN_KW_BASA
 NUMERO       TOKEN_KW_NUMERO
 KUNDISYON    TOKEN_KW_KUNDISYON
 KUNG         TOKEN_KW_KUNG
 KUNDI        TOKEN_KW_KUNDI
+PILI         TOKEN_KW_PILI
+KASO         TOKEN_KW_KASO
+IBA          TOKEN_KW_IBA
+HABANG       TOKEN_KW_HABANG
+HANGGANG     TOKEN_KW_HANGGANG
+HAKBANG      TOKEN_KW_HAKBANG
+PARA         TOKEN_KW_PARA
 ULIT         TOKEN_KW_ULIT
 HINTO        TOKEN_KW_HINTO
 TULOY        TOKEN_KW_TULOY
-WALA         TOKEN_KW_WALA
 
-RESERVED WORDS (11 KEYWORDS + 20 = 31)
+RESERVED WORDS (18 KEYWORDS + 21 NON-KEYWORDS = 39)
 Lexeme       Token
 ------------ ----------------------
-TAMA         TOKEN_RES_TAMA
-MALI         TOKEN_RES_MALI
 KATUMBAS     TOKEN_RES_KATUMBAS
 ULAM         TOKEN_RES_ULAM
 RESIBO       TOKEN_RES_RESIBO
@@ -175,6 +241,9 @@ ORDER        TOKEN_RES_ORDER
 LUTO         TOKEN_RES_LUTO
 HAIN         TOKEN_RES_HAIN
 BAYAD        TOKEN_RES_BAYAD
+TAMA         TOKEN_KUNDISYON_LITERAL
+MALI         TOKEN_KUNDISYON_LITERAL
+WALA         TOKEN_WALA_LITERAL
 
 NOISE WORDS (11)
 Lexeme       Token
@@ -222,8 +291,6 @@ Lexeme       Token
 
 The colon (:) is recognized as TOKEN_ACCESSOR.
 The punctuation symbols . and , are recognized as tokens (TOKEN_TERMINATOR and TOKEN_SEPARATOR).
-
-
 
 OTHER LEXICAL ELEMENTS
 ----------------------
